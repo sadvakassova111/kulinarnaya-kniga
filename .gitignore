@@ -1,2 +1,5 @@
 .DS_Store
 dist/
+_site/
+# Собирается автоматически на GitHub из src/index.html
+/index.html
