@@ -29,6 +29,7 @@ jobs:
           sh build-pages.sh
           mkdir -p _site
           cp index.html _site/index.html
+          if [ -f recipes.json ]; then cp recipes.json _site/recipes.json; fi
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

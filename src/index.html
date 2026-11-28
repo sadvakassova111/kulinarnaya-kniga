@@ -451,11 +451,29 @@ function fileDownloads(){return{save({filename,data}){
   const a=document.createElement("a");a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(url),10000);return Promise.resolve({status:"saved"});
 }}}
+/* On GitHub Pages: add recipes published in the repository's recipes.json.
+   Each one is added once per browser; a recipe deleted here does not come back. */
+async function seedFromRepo(){
+  try{
+    const res=await fetch("recipes.json",{cache:"no-cache"});if(!res.ok)return;
+    const j=await res.json(),list=Array.isArray(j)?j:(j&&Array.isArray(j.recipes)?j.recipes:[]);
+    const seen=new Set(ls("seededIds")||[]);let added=0;
+    for(const x of list){
+      const r=cleanRecipe(x,true);
+      if(!r.title||seen.has(r.id))continue;
+      seen.add(r.id);
+      if(!byId(r.id)){await S.col.doc(r.id).set(r);added++}
+    }
+    ls("seededIds",[...seen]);
+    if(added)toast("Добавлено из репозитория: "+added+" "+plural(added,"рецепт","рецепта","рецептов"));
+  }catch(e){}
+}
 async function initCaps(){
   const inClaude=!!(window.claude&&window.claude.use)||/claude/i.test(location.hostname);
   if(!inClaude){
     S.mode="local";S.downloads=fileDownloads();S.dbStatus="local";
-    try{S.col=localStore();S.col.subscribe(applyDocs,()=>{S.dbStatus="localfail";S.col=null;S.loaded=true;render(true)})}
+    let seeded=false;
+    try{S.col=localStore();S.col.subscribe(list=>{applyDocs(list);if(!seeded){seeded=true;seedFromRepo()}},()=>{S.dbStatus="localfail";S.col=null;S.loaded=true;render(true)})}
     catch(e){S.dbStatus="localfail";S.loaded=true;render(true)}
     return;
   }
