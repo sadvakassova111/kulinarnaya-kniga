@@ -24,8 +24,17 @@
 
 ## Файлы
 
-- `index.html` — исходник страницы (в формате артефакта Claude, без `<html>` и `<head>`).
-- `build-pages.sh` — собирает полноценный HTML для GitHub Pages в `dist/index.html`.
+- `src/index.html` — исходник страницы (в формате артефакта Claude, без `<html>` и `<head>`). Правки делаются здесь.
+- `index.html` — собранная страница для GitHub Pages. Не редактируйте её вручную.
+- `build-pages.sh` — собирает `index.html` из `src/index.html`.
 - `PRD.md` — требования к продукту.
 
-В репозиторий на GitHub в корень кладётся собранный `dist/index.html`, исходник лежит в `src/index.html`.
+После правки исходника пересоберите страницу и отправьте изменения:
+
+```bash
+sh build-pages.sh
+```
+
+```bash
+git add -A && git commit -m "Описание изменений" && git push
+```
